@@ -5,9 +5,9 @@
 <meta name="description" content="「오늘 하루, 누구에게도 하지 못한 이야기가 있나요?」">
 <meta property="og:title" content="반디야, 있잖아 · Dear Firefly">
 <meta property="og:description" content="「오늘 하루, 누구에게도 하지 못한 이야기가 있나요?」">
-<link rel="icon" href="boat.svg"><link rel="preload" as="image" href="moon.webp">
+<link rel="icon" href="boat.svg"><link rel="preload" as="image" href="voyage.webp" fetchpriority="high">
 <link rel="preload" as="font" href="serif.woff" type="font/woff" crossorigin>
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="fireworks.css">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="fireworks.css"><link rel="stylesheet" href="landing.css"><link rel="stylesheet" href="studio.css">
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -40,16 +40,22 @@
 <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
 <symbol id="wave" viewBox="0 0 24 24"><path d="M2 7q2 2 5 0t5 0 5 0 5 0M2 12q2 2 5 0t5 0 5 0 5 0M2 17q2 2 5 0t5 0 5 0 5 0"/></symbol>
 <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.8 2.8 0 1 1 4.2 2.4Q12 12 12 13.5m0 2.9v.1"/></symbol>
+<symbol id="rabbit" viewBox="0 0 26 26"><path d="M7.8 11C6 8.8 4.6 2.8 7.3 2.1c2.4-.6 4 4.7 4.4 7.7 1-.2 1.7-.2 2.6 0 .3-3.2 2-8.3 4.4-7.7 2.7.7 1.3 6.7-.5 8.9 2.9 1.5 4.1 3.8 4.1 6.1 0 4.3-4.3 6.7-9.3 6.7s-9.3-2.4-9.3-6.7c0-2.3 1.2-4.6 4.1-6.1Z"/><path d="M8.9 16.4v.72m8.2-.72v.72M12 19q1 1.2 2 0"/></symbol>
+<symbol id="launch-boat" viewBox="0 0 30 30"><path d="M3 16.5h24l-5 6H8zM14 3v13M13.9 4c-2.5 4-6 7.3-9 9.2h9M17 6l7 7h-7M2 26q3.2-2 6.5 0t6.5 0q3.2-2 6.5 0t6.5 0"/></symbol>
+<symbol id="turnface" viewBox="0 0 26 26"><path d="M7 8C4.4 9 2.5 10.6 2.5 13s1.9 4 4.5 5m12 0c2.7-1.4 4.5-2.6 4.5-5s-1.8-4-4.5-5m-4 5H9m2-3-3 3 3 3m4-6 3 3-3 3"/></symbol>
+<symbol id="discard" viewBox="0 0 24 24"><path d="M3 6h18m-12-2 1-1h4l1 1M6 6l1 14c.1 1 1 1 2 1h6c1 0 1.9 0 2-1l1-14M10 10v7m4-7v7"/></symbol>
+<symbol id="portrait" viewBox="0 0 24 24"><rect x="3" y="4" width="17" height="16" rx="3"/><path d="m4 16 5-5 5 5 3-3 3 3"/><circle cx="14.5" cy="8.8" r="1.45"/><path d="M20 1v6m-3-3h6" style="stroke-width:2.2"/></symbol>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 21C10 19 2 14 2 8.5 2 3 8 1.6 12 6c4-4.4 10-3 10 2.5C22 14 14 19 12 21Z"/></symbol>
 </defs></svg>
 <main id="game">
 <canvas id="view" aria-label="잔잔한 강 위를 떠가는 토끼의 등불배. 화면을 누르거나 방향키로 배를 움직여 반딧불이를 모으세요."></canvas>
 <div id="vignette"></div>
-<div id="hud">
+<div id="hud" inert>
 <header>
 <div class="brand"><h1><svg aria-hidden="true"><use href="#moon"/></svg><span>반디야, 있잖아 <em lang="en">Dear Firefly</em></span></h1>
 <div class="track"><button id="place" title="물길 선택"><svg><use href="#pin"/></svg><span id="placeName">노을 여울</span><svg class="chev"><use href="#chev"/></svg></button>
 <span class="divider"></span><span id="distance">0 m</span></div></div>
-<nav><button class="round" id="skyBtn" aria-label="하늘과 조명 설정" aria-expanded="false" aria-controls="skyPanel" title="하늘과 조명 (G) · 달빛 나루 (N)"><svg><use href="#starry"/></svg></button>
+<nav><button class="wide" id="crewBtn" aria-label="캐릭터 변경" title="캐릭터 변경 (K)"><svg><use href="#rabbit"/></svg><span>캐릭터</span></button><button class="round" id="skyBtn" aria-label="하늘과 조명 설정" aria-expanded="false" aria-controls="skyPanel" title="하늘과 조명 (G) · 달빛 나루 (N)"><svg><use href="#starry"/></svg></button>
 <button class="round" id="audio" aria-label="물소리 켜기" title="물소리 켜기 (M)"><svg><use href="#mute"/></svg></button>
 <button class="round" id="pauseBtn" aria-label="일시 정지" title="일시 정지 (Space)"><svg><use href="#pause"/></svg></button>
 <button class="round" id="full" aria-label="전체 화면" title="전체 화면 (F)"><svg><use href="#expand"/></svg></button></nav>
@@ -106,16 +112,69 @@
   <button id="sail"><svg><use href="#wave"/></svg>계속 떠가기</button>
  </div>
 </section>
-<div id="flash"></div><div id="loading">
+<div id="flash"></div><section id="loading" aria-labelledby="firstTitle"><img class="riverCover" src="voyage.webp" fetchpriority="high" alt="">
  <div class="glimmers" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
  <div class="dedication">
-  <h2>반디야, 있잖아</h2>
-  <em lang="en">Dear Firefly</em>
-  <strong>「오늘 하루, 누구에게도 <span>하지 못한</span> 이야기가 있나요?」</strong>
+  <div class="letterhead"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#bug"/></svg><em lang="en">Dear Firefly</em><i></i></div>
+  <h2 id="firstTitle">반디야,<br><span>있잖아</span><svg viewBox="0 0 70 70" aria-hidden="true"><path d="M35 10Q37 30 51 32Q37 34 35 54Q33 34 19 32Q33 30 35 10M60 0Q61 9 68 10Q61 11 60 20Q59 11 52 10Q59 9 60 0M12 48Q13 55 18 56Q13 57 12 64Q11 57 6 56Q11 55 12 48"/></svg></h2>
+  <p>오늘 하루, 누구에게도<br>하지 못한 이야기가 있나요?</p>
+  <div class="introButtons">
+   <button id="sailStart" disabled><svg><use href="#launch-boat"/></svg><span>여행 시작</span></button>
+   <button id="chooseCrew" disabled><svg><use href="#rabbit"/></svg>캐릭터 선택</button>
+  </div>
+  <div class="loadStatus"><span id="loadMsg" role="status">물길을 준비하고 있어요</span><button id="tryAgain" hidden>다시 열기</button></div>
  </div>
- <div class="loadStatus"><span id="loadMsg" role="status">물길을 준비하고 있어요</span><button id="tryAgain" hidden>다시 열기</button></div>
-</div>
+</section>
 </main>
+<dialog id="crewDialog" aria-labelledby="crewTitle">
+ <div id="crewWrap">
+  <button id="crewClose" aria-label="캐릭터 선택 닫기"><svg><use href="#close"/></svg></button>
+  <input hidden id="choosePicture" type="file" accept="image/png,image/jpeg,image/webp,image/avif">
+  <div class="showcase">
+   <div id="emptyFriend" hidden><svg><use href="#portrait"/></svg><span>사진을 올려 주세요</span></div>
+   <div class="starstrip" aria-hidden="true">✧　✦　✧</div>
+   <canvas id="friendView" width="456" height="468" tabindex="0" aria-label="캐릭터 3D 미리보기. 드래그하거나 좌우 화살표로 돌려 보세요."></canvas>
+   <button id="turnBack" title="캐릭터 회전"><svg><use href="#turnface"/></svg>돌려보기</button>
+  </div>
+  <div class="chooser" id="friendShelf">
+   <h2 id="crewTitle">함께 탈 친구</h2>
+   <label for="who" class="crewPrompt">원하는 캐릭터를 입력하세요</label>
+   <div class="friendInput"><input id="who" maxlength="32" placeholder="예) 파란 목도리 곰, 우사기" autocomplete="off" spellcheck="false"><button id="clearWho" aria-label="입력 지우기"><svg><use href="#close"/></svg></button></div>
+   <div id="crewExamples" aria-label="캐릭터 예시"><button>토끼</button><button>우사기</button><button>치이카와</button><button>고양이</button><button>수달</button></div>
+   <button id="uploadPhoto"><svg><use href="#portrait"/></svg>사진으로 만들기</button>
+   <p id="crewHelp" role="status"></p>
+   <div class="closetTitle"><h3>저장한 친구</h3><button id="trash" hidden><svg><use href="#discard"/></svg>삭제</button></div>
+   <div id="savedCrew"></div>
+   <div id="eraseAsk" hidden><span id="erasePrompt"></span><button id="keep">취소</button><button id="eraseYes">삭제</button></div>
+   <div id="crewCommit"><button id="saveCrew"><svg><use href="#heart"/></svg><span>저장</span></button><button id="rideWith"><svg><use href="#launch-boat"/></svg><span>함께 출발</span></button></div>
+  </div>
+  <section class="chooser" id="photoTools" hidden aria-labelledby="studioTitle">
+   <h2 id="studioTitle">사진으로 만들기</h2>
+   <label for="palName">친구 이름</label>
+   <input id="palName" maxlength="32" autocomplete="off" spellcheck="false" placeholder="친구 이름을 지어 주세요">
+   <div id="cutEdit">
+    <div id="cutPaper">
+     <canvas id="cutView" aria-label="사진 배경 편집. 드래그해서 지우거나 복원하세요."></canvas>
+     <i id="penRing" hidden></i>
+    </div>
+    <div id="cutMenu">
+     <div class="duo"><button id="cutErase" aria-pressed="true">지우개</button><button id="cutRestore" aria-pressed="false">복원</button></div>
+     <label for="brushWidth">붓 크기</label><input id="brushWidth" type="range" min="2" max="28" value="10">
+     <div class="duo"><button id="cutUndo" disabled>실행 취소</button><button id="cutReset">초기화</button></div>
+     <button id="swapPhoto"><svg><use href="#portrait"/></svg>사진 바꾸기</button>
+    </div>
+   </div>
+   <div id="lineTools" role="group" aria-labelledby="lineLabel">
+    <span id="lineLabel">끊긴 선 연결</span>
+    <div><button id="lineNo" aria-pressed="false">끄기</button><button id="lineAuto" aria-pressed="true">자동</button><button id="lineStrong" aria-pressed="false">강하게</button></div>
+   </div>
+   <div class="meter"><label for="cutAmount">배경 제거</label><input id="cutAmount" type="range" min="0" max="100" value="38"><output for="cutAmount" id="cutValue">38</output></div>
+   <div class="meter"><label for="plushDepth">입체감</label><input id="plushDepth" type="range" min="35" max="135" value="100"><output for="plushDepth" id="depthValue">100</output></div>
+   <p id="cutInfo" role="status"></p>
+   <div id="cutActions"><button id="cutCancel">취소</button><button id="keepPhoto"><svg><use href="#heart"/></svg><span>친구로 저장</span></button></div>
+  </section>
+ </div>
+</dialog>
 <dialog id="dialog"><div id="paper"><button id="closeBtn" aria-label="닫기"><svg><use href="#close"/></svg></button><div id="content"></div></div></dialog>
 <dialog id="worryDialog" aria-labelledby="worryTitle" aria-describedby="worryInvite">
  <div class="releasePaper">
@@ -135,5 +194,5 @@
 </dialog>
 <audio id="water" loop src="water.mp3" preload="auto"></audio>
 <script src="flow.js"></script><script src="night.js"></script><script src="materials.js"></script><script src="shaders.js"></script><script src="valley.js"></script><script src="software.js"></script><script src="engine.js"></script>
-<script src="fireworks.js"></script><script src="fireSoft.js"></script><script src="fireGL.js"></script><script src="sparkSounds.js"></script><script src="release.js"></script><script src="game.js"></script>
+<script src="fireworks.js"></script><script src="fireSoft.js"></script><script src="fireGL.js"></script><script src="sparkSounds.js"></script><script src="release.js"></script><script src="usagi.js"></script><script src="friends.js"></script><script src="photoMask.js"></script><script src="photoMesh.js"></script><script src="crew.js"></script><script src="studio.js"></script><script src="game.js"></script>
 </body></html>

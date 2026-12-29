@@ -1,0 +1,112 @@
+/* Photo workshop */
+#uploadPhoto,#swapPhoto,#cutMenu button,#cutActions button{border:1px solid #cfe5ff36;border-radius:12px;color:#e5efff;font-size:14px;line-height:1.2;min-height:36px;gap:7px;transition:.16s}
+#uploadPhoto{width:100%;min-height:44px;color:#ffe5a6;border-color:#e9cd8966;background:#f7ce6e0e;margin:2px 0 10px;font-weight:600}
+#uploadPhoto:hover,#crewWrap.dragFile #uploadPhoto{background:#f9dd9824;border-color:#ffdf89}
+#uploadPhoto svg,#swapPhoto svg,#cutActions svg{width:20px;height:20px}
+#crewWrap.dragFile:after{content:"사진을 놓아 주세요";position:absolute;inset:5px;z-index:10;border:2px dashed #ffe297;border-radius:21px;color:#ffe7b5;background:#081832e0;display:grid;place-content:center;font-size:22px;pointer-events:none}
+#emptyFriend{display:grid;justify-items:center;gap:16px;color:#fff2c9;font-size:15px}
+#emptyFriend svg{width:55px;height:55px;stroke-width:1}
+#crewHelp{margin-bottom:12px;text-align:left;word-break:keep-all}
+#crewCommit{margin-top:13px}
+#savedCrew button.photoChip{display:flex;gap:5px;padding:2px 10px 2px 5px}
+.photoChip canvas{width:29px;height:29px;flex-shrink:0}
+.photoChip span{overflow:hidden;text-overflow:ellipsis}
+#crewDialog.editing{width:min(815px,94vw)}
+.editing #crewWrap{grid-template-columns:43% 57%}
+#studioTitle{font:700 26px/1.4 var(--serif);margin:0 0 16px}
+#photoTools{padding:27px 31px 26px}
+#photoTools label{font-size:14px;color:#f9eacb}
+#palName{appearance:none;border-radius:12px;display:block;width:100%;height:44px;background:#06112c70;outline:none;border:1px solid #c6dafc45;padding:0 12px;color:#fff9ec;caret-color:var(--gold);margin-top:6px;user-select:text;-webkit-user-select:text;font:inherit}
+#palName:focus{border-color:#f9dd98;box-shadow:0 0 0 3px #ffc35814}
+#cutEdit{display:grid;grid-template-columns:1.17fr 1fr;gap:17px;margin:16px 0}
+#cutPaper{position:relative;display:grid;place-items:center;aspect-ratio:1;overflow:hidden;border:1px solid #c6dafc55;border-radius:13px;background:repeating-conic-gradient(#7586a3 0 25%,#657697 0 50%) 50%/18px 18px;align-self:center}
+#cutView{display:block;cursor:crosshair;touch-action:none;user-select:none;max-width:100%;max-height:100%;min-width:0;min-height:0;position:absolute;inset:0;margin:auto}
+#penRing{position:absolute;pointer-events:none;border:1px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #100927c7;transform:translate(-50%,-50%)}
+#cutMenu{display:flex;flex-direction:column;justify-content:center;gap:9px}
+#cutMenu label{color:#c8d6e9;font-size:13px;margin-bottom:-7px}
+#cutMenu .duo{display:flex;gap:5px}
+#cutMenu button{flex:1;white-space:nowrap;border-radius:9px;background:#aacfff0e}
+#cutMenu button:hover,#cutActions button:hover{background:#ffffff19}
+#cutMenu button[aria-pressed=true]{border-color:#ffe2979c;color:#ffeaac;background:#f4cc7e18}
+#cutMenu button:disabled,#cutActions button:disabled{opacity:.48;cursor:default}
+#cutMenu #swapPhoto{width:100%;flex:none;color:#ffe4a5;background:none;border-color:transparent;min-height:29px}
+#cutMenu #swapPhoto:hover{background:#f4cc7e0f}
+#photoTools input[type=range]{width:100%;height:23px;cursor:pointer;accent-color:#ffdc8e;margin:0}
+.meter{display:grid;grid-template-columns:64px 1fr 31px;gap:10px;align-items:center;min-height:34px}
+.meter output{color:#d5e1f7;font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+#cutInfo{font-size:13px;line-height:1.5;margin:9px 0 16px;color:#c7d6eb;word-break:keep-all;min-height:20px}
+#cutInfo.warning{color:#ffcca4}
+#cutActions{display:flex;gap:11px}
+#cutActions button{min-height:48px;padding:0 30px;border-radius:40px;font-weight:600;font-size:16px}
+#cutActions #keepPhoto{color:#30241a;background:linear-gradient(110deg,#ffedbd,#ffda87);border-color:#fff0cb;flex:1}
+#cutActions #keepPhoto:hover{filter:brightness(1.05)}
+@media(max-width:780px){
+ #photoTools{padding:22px 18px}
+ #cutEdit{gap:10px;grid-template-columns:1.05fr 1fr}
+ #cutMenu button{font-size:13px}
+}
+@media(max-width:710px) and (orientation:portrait){
+ #crewDialog.editing{width:min(446px,94vw)}
+ #photoTools{padding:14px 17px 18px}
+ #studioTitle{position:absolute;top:16px;left:42px;right:42px;text-align:center;font-size:21px}
+ .editing .showcase{height:clamp(162px,29dvh,248px)}
+ #cutMenu{gap:6px}
+ #cutMenu button{min-height:32px;font-size:13px}
+ #cutActions button{font-size:15px;min-height:45px;padding:0 19px}
+ #cutEdit{margin:11px 0}
+ #cutInfo{margin:5px 0 9px}
+ .meter{min-height:30px}
+ #uploadPhoto{min-height:39px;margin:1px 0 7px}
+ #crewHelp{font-size:13px;min-height:19px;margin-bottom:7px}
+ #crewCommit{margin-top:9px}
+}
+@media(max-width:365px){
+ #photoTools{padding:9px 11px 13px}
+ #cutMenu button{font-size:12px;min-height:30px}
+ #cutEdit{grid-template-columns:1fr 1.1fr;gap:6px}
+ #cutMenu{gap:5px}
+ #palName{margin-top:3px;height:39px}
+ #cutActions button{min-height:40px;font-size:14px}
+}
+@media(max-height:690px) and (orientation:portrait){
+ .showcase{height:clamp(145px,27dvh,190px)}
+ .chooser{padding-top:10px;padding-bottom:12px}
+ #who{height:41px}#clearWho{top:3px}
+ #crewExamples{margin:6px 0}
+ #crewExamples button{min-height:30px}
+ #savedCrew,#eraseAsk{height:40px}
+ .closetTitle{min-height:32px;padding-top:4px}
+ #crewCommit button{min-height:42px}
+ #uploadPhoto{min-height:35px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #crewHelp{margin-bottom:3px;font-size:12px;min-height:17px}
+ #crewCommit{margin-top:5px}
+ #uploadPhoto{min-height:33px;margin-bottom:4px}
+ .editing #crewWrap{grid-template-columns:35% 65%}
+ .editing .showcase{position:sticky;top:0;height:92dvh}
+ #photoTools{padding:11px 16px}
+ #studioTitle{font-size:20px;margin-bottom:7px}
+ #photoTools>label{display:none}
+ #palName{height:38px}
+ #cutEdit{margin:10px 0;grid-template-columns:139px 1fr}
+ #cutMenu{gap:3px}
+ #cutMenu button{min-height:30px;font-size:12px}
+ .meter{min-height:27px}
+ #cutInfo{margin:3px 0 7px;font-size:12px}
+ #cutActions button{min-height:39px;font-size:14px}
+}
+#lineTools{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 9px;color:#f9eacb;font-size:14px}
+#lineTools>div{display:flex;gap:3px;padding:3px;background:#08163099;border-radius:20px}
+#lineTools button{color:#cdd9ec;min-height:30px;font-size:14px;padding:0 14px;border-radius:18px}
+#lineTools button[aria-pressed=true]{background:#ffdf98;color:#30241a;font-weight:600}
+#lineTools button:hover{box-shadow:0 0 0 1px #ffdf98aa}
+@media(max-width:760px){
+ #lineTools button{padding:0 10px;font-size:13px}
+ #crewExamples button{padding-inline:8px}
+}
+@media(max-width:370px){
+ #lineTools button{padding:0 8px;font-size:12px}
+ #lineTools{font-size:13px}
+ #crewExamples button{padding-inline:6px}
+}

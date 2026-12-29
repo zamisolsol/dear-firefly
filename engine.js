@@ -179,7 +179,9 @@ function unpack(buf){
   let key=new TextDecoder().decode(new Uint8Array(buf,at,8)).replace(/\x00/g,'');
   let n=d.getUint32(at+8,true),cnt=d.getUint32(at+12,true);at+=16;
   let src=new Uint8Array(buf,at,n*14);at=(at+n*14+3)&~3;
-  models[key]=meshFrom(src,new Uint32Array(buf,at,cnt),true,key);at+=cnt*4;
+  const idx=new Uint32Array(buf,at,cnt);
+  models[key]=meshFrom(src,idx,true,key);at+=cnt*4;
+  if(typeof crew!=='undefined')crew.capture(key,src,idx);
  }
  if(!models.head||!models.body||!models.boat||!models.house||!models.bridge)throw Error('3D 모델이 완전하지 않습니다.')
 }
@@ -360,11 +362,16 @@ function landscape(mirror){
  if(gl&&refl&&bloom.active)fireGL.draw(-1);
 }
 function boatGeometry(){
- const pivot=[-.085,0,1.005],turn=.19*sin(T*.89)+.08*sin(T*1.34)+b.turn*.4;
+ const whole=typeof crew!=='undefined'&&crew.actor?.photo;
+ const pivot=[-.085,0,whole?.55:1.005],turn=.19*sin(T*.89)+.08*sin(T*1.34)+b.turn*.4;
  const gaze=bloom.active?bloom.gaze():[0,0,0];
  const idle=bloom.active?1-.91*fireEase(bloom.time/.8)*(1-fireEase((bloom.time-8.8)/.85)):1;
- const headMat=product(boatM,matrix(turn*idle+gaze[0],.05*sin(T*1.41)*idle+gaze[1],.04*cos(T*1.51)*idle+gaze[2]));
- item(models.boat,3,boatOffset,boatM);item(models.body,3,boatOffset,boatM);item(models.head,3,add(boatOffset,sub(apply(boatM,pivot),apply(headMat,pivot))),headMat);
+ const hello=typeof crew==='undefined'?0:crew.greeting();
+ const actor=hello?product(boatM,matrix(hello)):boatM;
+ const seat=hello?add(boatOffset,sub(apply(boatM,pivot),apply(actor,pivot))):boatOffset;
+ const nod=whole?.39:1;
+ const headMat=product(actor,matrix(turn*idle+gaze[0],nod*(.05*sin(T*1.41)*idle+gaze[1]),nod*(.04*cos(T*1.51)*idle+gaze[2])));
+ item(models.boat,3,boatOffset,boatM);item(models.body,3,seat,actor);item(models.head,3,add(boatOffset,sub(apply(boatM,pivot),apply(headMat,pivot))),headMat);
 }
 function paint(){
  if(!loaded)return;
