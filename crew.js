@@ -61,7 +61,9 @@ const crew={
   if(spec.kind!=='rabbit'){
    const g=this.geometry(spec,!gl);
    if(!g)return this.use('토끼');
-   next={head:this.mesh(g.head),body:this.mesh(g.body),photo:spec.kind==='photo'}
+   // Shells move as a whole. Two-part figures look around from their own neck.
+   next={head:this.mesh(g.head),body:this.mesh(g.body),photo:spec.kind==='photo'&&!g.figure};
+   if(g.figure&&Number.isFinite(g.pivot))next.pivot=g.pivot
   }
   if(this.actor){freeMesh(this.actor.head);freeMesh(this.actor.body)}
   this.actor=next;
@@ -99,8 +101,8 @@ function paintFriend(canvas,g,angle=0){
    const nx=-cs*v[k+3]+sn*v[k+4],ny=sn*v[k+3]+cs*v[k+4],nz=v[k+5];
    const top=clamp(.42*ny+.77*nz-.46*nx,-1,1);
    const rim=(1-min(1,abs(ny+tip*nz)))**3;
-   const light=.815+.257*top+.137*rim+v[k+10]*.65;
-   const gleam=10*max(0,ny*.93+nz*.28-nx*.23)**25;
+   const light=(g.figure ? .826+.213*top+.086*rim:.815+.257*top+.137*rim)+v[k+10]*.65;
+   const gleam=(g.figure?4:10)*max(0,ny*.93+nz*.28-nx*.23)**25;
    point[j]=w*.5+(-cs*x+sn*y)*scale;
    point[j+1]=h*.494+(-z+a*tip)*scale;
    point[j+2]=a+z*tip;
@@ -162,6 +164,7 @@ Object.assign(crew,{
   $('saveCrew').classList.toggle('kept',saved);
   $('saveCrew').querySelector('span').textContent=saved?'저장됨':'저장';
   $('trash').hidden=!saved;
+  $('reshape').hidden=!saved||!this.photos.has(name);
   $('clearWho').hidden=!name;
   for(const a of document.querySelectorAll('#crewExamples button,#savedCrew button')){
    a.setAttribute('aria-pressed',String((a.dataset.who||a.textContent)===name))
@@ -180,7 +183,8 @@ Object.assign(crew,{
    const spec=this.spec(name||this.current);
    this.draft=name;
    this.message(!name?'동물 이름을 적거나 사진을 올려 보세요.':!spec?'이 친구의 정면 사진을 올려서 만들어 보세요.':spec.kind==='photo'?'사진으로 만든 친구예요. 돌려서 살펴보세요.':spec.kind==='spirit'?'이전에 저장한 친구예요.':'단색 배경의 정면 사진이나 투명 PNG가 좋아요.');
-   this.showPreview(spec?this.geometry(spec,false):null)
+   const geo=spec?this.geometry(spec,false):null;
+   this.showPreview(geo,geo?.figure ? .235 : 0)
   };
   if(now)draw();else this.timer=setTimeout(draw,155)
  },
@@ -254,7 +258,7 @@ Object.assign(crew,{
   $('saveCrew').onclick=()=>this.save();
   $('rideWith').onclick=()=>this.ride();
   $('trash').onclick=()=>{
-   this.change(true);$('trash').hidden=true;$('savedCrew').hidden=true;$('eraseAsk').hidden=false;
+   this.change(true);$('trash').hidden=$('reshape').hidden=true;$('savedCrew').hidden=true;$('eraseAsk').hidden=false;
    $('erasePrompt').textContent='‘'+this.draft+'’ 삭제할까요?';$('keep').focus()
   };
   $('keep').onclick=()=>{$('eraseAsk').hidden=true;$('savedCrew').hidden=false;this.syncButtons();$('trash').focus()};

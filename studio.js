@@ -1,5 +1,5 @@
 'use strict';
-// Only the low-resolution masked colours and the chosen depth are persisted.
+// Only the low-resolution masked colours and the chosen shape settings are persisted.
 // No object URLs, original files, upload endpoints, or EXIF data are retained.
 const photoLab={
  source:null,sequence:0,busy:false,queue:[],brush:'erase',drawID:0,
@@ -50,6 +50,11 @@ const photoLab={
   for(const pic of rows){
    const {name,width:w,height:h,data}=pic;
    if(!name||name!==crew.clean(name)||this.basic.has(name)||!(data instanceof Uint8ClampedArray)||!Number.isInteger(w)||!Number.isInteger(h)||w<4||h<4||w>384||h>384||data.length!==4*w*h||!Number.isFinite(pic.depth))continue;
+   // Older portraits have neither a style nor proportions. Rebuild them on
+   // demand in automatic mode, without rewriting the stored photo.
+   if(!['auto','figure','outline'].includes(pic.style))pic.style='auto';
+   if(!['auto','round','long','point','none'].includes(pic.ears))pic.ears='auto';
+   pic.headSize=Math.max(85,Math.min(115,Math.round(Number(pic.headSize)||100)));
    if(!crew.photos.has(name)){
     crew.photos.set(name,pic);
     crew.names=crew.names.filter(n=>n!==name);crew.names.unshift(name)
@@ -87,7 +92,7 @@ const photoLab={
   const pic={name,date:Date.now(),...this.draft,data:this.draft.data.slice()};
   // Discard colour behind fully erased pixels as well as the source.
   for(let k=3;k<pic.data.length;k+=4)if(!pic.data[k])pic.data[k-1]=pic.data[k-2]=pic.data[k-3]=0;
-  this.busy=true;$('photoTools').inert=true;
+  this.busy=true;$('photoTools').inert=$('modelTools').inert=true;
   try{
    if(this.db)await this.transaction('readwrite',s=>s.add(pic));
    else{pic.local=true;this.local(pic)}
@@ -96,7 +101,7 @@ const photoLab={
    this.leave(name);crew.message('이 브라우저에 저장했어요. 이제 함께 탈 수 있어요.')
   }catch(e){
    this.hint(e.name==='ConstraintError'?'이미 있는 이름이에요. 다른 이름으로 저장해 주세요.':'저장하지 못했어요. 브라우저의 저장 공간과 사이트 권한을 확인해 주세요.',true)
-  }finally{this.busy=false;$('photoTools').inert=false}
+  }finally{this.busy=false;$('photoTools').inert=$('modelTools').inert=false}
  },
  hint(txt,warning=false){
   if(!this.source){crew.message(txt);return}
@@ -147,7 +152,7 @@ const photoLab={
    $('palName').value=name
   }
   this.source=info;
-  $('friendShelf').hidden=true;$('photoTools').hidden=false;
+  $('friendShelf').hidden=true;$('photoTools').hidden=$('modelTools').hidden=false;
   $('crewDialog').classList.add('editing');$('crewDialog').setAttribute('aria-labelledby','studioTitle');
   $('crewClose').setAttribute('aria-label','사진 편집 취소');
   const c=$('cutView');
@@ -160,11 +165,11 @@ const photoLab={
  leave(name){
   clearTimeout(this.maskTimer);clearTimeout(this.job);cancelAnimationFrame(crew.spin);
   $('emptyFriend').querySelector('span').textContent='사진을 올려 주세요';
-  this.sequence++;this.source=this.draft=this.alpha=this.overrides=this.stroke=null;
+  this.sequence++;this.source=this.draft=this.alpha=this.overrides=this.stroke=this.masked=null;
   this.queue=[];$('cutView').width=1;$('cutView').height=1;
   $('crewDialog').classList.remove('editing');$('crewDialog').setAttribute('aria-labelledby','crewTitle');
   $('crewClose').setAttribute('aria-label','캐릭터 선택 닫기');
-  $('photoTools').hidden=true;$('friendShelf').hidden=false;
+  $('photoTools').hidden=$('modelTools').hidden=true;$('friendShelf').hidden=false;
   $('penRing').hidden=true;$('palName').value='';
   crew.select(name||this.origin);$('crewDialog').scrollTop=0;
   $(name?'rideWith':'uploadPhoto').focus({preventScroll:true})
@@ -172,9 +177,25 @@ const photoLab={
  reset(){
   this.queue=[];this.stroke=null;$('cutUndo').disabled=true;
   $('cutAmount').value=38;$('plushDepth').value=100;$('brushWidth').value=10;
+  $('headSize').value=100;$('styleStatus').textContent='';$('bodyTuning').hidden=true;
+  this.setStyle('auto',false);this.setEars('auto',false);
   this.setLines('auto',false);
   this.setBrush('erase');this.overrides=new Int8Array(this.source.width*this.source.height);
-  crew.angle=0;crew.showPreview(null);this.remask()
+  crew.showPreview(null);this.previewAngle=null;this.remask()
+ },
+ setStyle(style,redraw=true){
+  this.style=style;
+  for(const value of ['auto','figure','outline']){
+   $('style'+value[0].toUpperCase()+value.slice(1)).setAttribute('aria-pressed',String(value===style))
+  }
+  if(redraw)this.schedule()
+ },
+ setEars(ears,redraw=true){
+  this.ears=ears;
+  for(const value of ['auto','round','long','point','none']){
+   $('ears'+value[0].toUpperCase()+value.slice(1)).setAttribute('aria-pressed',String(value===ears))
+  }
+  if(redraw)this.schedule()
  },
  setLines(mode,redraw=true){
   this.lineMode=mode;
@@ -196,6 +217,7 @@ const photoLab={
   return this.overrides[i]===1?this.source.data[i*4+3]:this.overrides[i]===-1?0:this.alpha[i]
  },
  redraw(){
+  this.masked=null;
   const {width:w,height:h,data}=this.source;
   const ctx=$('cutView').getContext('2d'),out=ctx.createImageData(w,h);
   out.data.set(data);
@@ -205,25 +227,35 @@ const photoLab={
  schedule(){
   this.pending=true;this.valid();clearTimeout(this.job);
   $('depthValue').textContent=$('plushDepth').value;
+  $('headValue').textContent=$('headSize').value+'%';
   this.job=setTimeout(()=>this.build(),80)
  },
  build(){
   if(!this.source)return;
-  const {width,height}=this.source,data=this.source.data.slice();
-  let left=width,top=height,right=-1,bottom=-1,area=0;
-  for(let i=0;i<this.alpha.length;i++){
-   data[i*4+3]=this.mask(i);
-   if(data[i*4+3]<112)continue;
-   const x=i%width,y=Math.floor(i/width);
-   left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x);bottom=Math.max(bottom,y);area++
+  const {width,height}=this.source,data=this.masked||this.source.data.slice();
+  if(!this.masked){
+   let left=width,top=height,right=-1,bottom=-1,area=0;
+   for(let i=0;i<this.alpha.length;i++){
+    data[i*4+3]=this.mask(i);
+    if(data[i*4+3]<112)continue;
+    const x=i%width,y=Math.floor(i/width);
+    left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x);bottom=Math.max(bottom,y);area++
+   }
+   this.thin=!$('lineTools').hidden&&area<.16*(right-left+1)*(bottom-top+1);
+   this.masked=data
   }
-  this.thin=!$('lineTools').hidden&&area<.16*(right-left+1)*(bottom-top+1);
-  const pic={data,width,height,depth:Number($('plushDepth').value)};
+  const pic={data,width,height,depth:Number($('plushDepth').value),
+    style:this.style,ears:this.ears,headSize:Number($('headSize').value)};
   let g=null;
   try{g=makePhoto(pic)}catch{}
   this.draft=g?pic:null;this.pending=false;
+  $('bodyTuning').hidden=!(g?.figure||this.style==='figure');
+  const active=g?.figure?'피규어':'원본 윤곽';
+  $('styleStatus').textContent=!g?'':active+' 적용 중';
   if(!g)$('emptyFriend').querySelector('span').textContent='윤곽을 다시 맞춰 주세요';
-  crew.showPreview(g,crew.angle);this.valid()
+  const angle=this.previewAngle==null && g?.figure ? .245 : crew.angle;
+  if(g)this.previewAngle=angle;
+  crew.showPreview(g,angle);this.valid()
  },
  setBrush(mode){
   this.brush=mode;
@@ -260,10 +292,32 @@ const photoLab={
   $('crewDialog').addEventListener('paste',e=>{
    const f=e.clipboardData?.files[0];if(f){e.preventDefault();this.read(f)}
   });
+  $('reshape').onclick=()=>{
+   const pic=crew.photos.get(crew.clean($('who').value));
+   if(!pic||this.busy)return;
+   // The saved cutout is immutable. Work on a named copy so the
+   // previous figure can still be selected or deleted separately.
+   this.sequence++;
+   this.begin({width:pic.width,height:pic.height,data:pic.data.slice()});
+   let i=2,copy;
+   do{copy=Array.from(pic.name).slice(0,24).join('').trimEnd()+' '+i++}while(this.reserved(copy));
+   $('palName').value=copy;
+   $('cutAmount').value=0;
+   this.setStyle(pic.style||'auto',false);this.setEars(pic.ears||'auto',false);
+   $('headSize').value=pic.headSize||100;$('plushDepth').value=pic.depth||100;
+   this.remask()
+  };
   $('palName').oninput=()=>this.valid();
   $('cutCancel').onclick=()=>this.leave();
   $('keepPhoto').onclick=()=>this.save();
   $('cutReset').onclick=()=>this.reset();
+  for(const value of ['auto','figure','outline']){
+   $('style'+value[0].toUpperCase()+value.slice(1)).onclick=()=>this.setStyle(value)
+  }
+  for(const value of ['auto','round','long','point','none']){
+   $('ears'+value[0].toUpperCase()+value.slice(1)).onclick=()=>this.setEars(value)
+  }
+  $('headSize').oninput=()=>this.schedule();
   $('lineNo').onclick=()=>this.setLines('plain');
   $('lineAuto').onclick=()=>this.setLines('auto');
   $('lineStrong').onclick=()=>this.setLines('line');

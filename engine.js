@@ -363,7 +363,7 @@ function landscape(mirror){
 }
 function boatGeometry(){
  const whole=typeof crew!=='undefined'&&crew.actor?.photo;
- const pivot=[-.085,0,whole?.55:1.005],turn=.19*sin(T*.89)+.08*sin(T*1.34)+b.turn*.4;
+ const pivot=[-.085,0,whole?.55:(typeof crew!=='undefined'&&crew.actor?.pivot)||1.005],turn=.19*sin(T*.89)+.08*sin(T*1.34)+b.turn*.4;
  const gaze=bloom.active?bloom.gaze():[0,0,0];
  const idle=bloom.active?1-.91*fireEase(bloom.time/.8)*(1-fireEase((bloom.time-8.8)/.85)):1;
  const hello=typeof crew==='undefined'?0:crew.greeting();
