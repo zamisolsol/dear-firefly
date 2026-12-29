@@ -1,0 +1,62 @@
+/* Night festival */
+#sendFire,#goBoat{position:absolute;left:50%;translate:-50% 0}
+#sendFire,#launchFire,#sail{color:#2f251e;border:1px solid #ffe9b7;font-weight:700;background:linear-gradient(120deg,#fff0bf,#ffda8b 65%,#ffcb78);box-shadow:inset 0 1px #fff8,0 4px 22px #46200d44,0 0 24px #ffad492e;border-radius:999px}
+#sendFire{padding:0 23px;min-height:var(--size);font-size:16px;white-space:nowrap;gap:9px}
+#sendFire svg,#launchFire svg{height:25px;width:25px;stroke-width:1.7}
+#sendFire:hover,#sail:hover,#launchFire:hover:not(:disabled){filter:brightness(1.09);box-shadow:0 3px 22px #ffbe674d;transform:translateY(-2px)}
+#game.gazing #sendFire,#game.inShow #hud,#game.inShow #notice,#game.inShow #goBoat{display:none}
+#hint{bottom:calc(100% + 12px);font-size:13px;padding:8px 15px;border:none;background:rgba(9,21,39,.48)}
+#hint svg{height:18px;width:18px}
+#worryDialog{width:min(454px,92vw);overflow-x:hidden;max-height:94dvh;background:radial-gradient(ellipse at 46% -18%,#41436a70,transparent 61%),linear-gradient(150deg,#192b43fa,#101c35fa);border-color:#ecdab35c;box-shadow:0 28px 110px #04081dad}
+#worryDialog::backdrop{background:linear-gradient(#09162f67,#08102084);backdrop-filter:blur(6px)}
+#worryDialog[open]{animation:open .32s ease-out}
+.releasePaper{padding:16px 30px 23px;text-align:center}
+#closeWorry{position:absolute;right:14px;top:14px;width:36px;height:36px;border-radius:50%;color:#d2dded}
+#closeWorry:hover{background:#ffffff14}
+.releaseArt{height:72px;display:flex;justify-content:center;align-items:flex-end;gap:0;margin-bottom:3px}
+.releaseArt svg{margin:0 -13px;filter:drop-shadow(0 0 5px #ffbd7b66)}
+.releaseArt svg:first-child{transform:rotate(-10deg) translateY(2px)}
+.releaseArt svg:last-child{transform:rotate(14deg) translateY(-4px)}
+#worryTitle{font:700 28px/1.35 var(--serif);letter-spacing:.04em;margin:0}
+.invitation{font-size:15px;color:#f4eddd;margin:10px auto 19px;max-width:17em;text-wrap:balance;line-height:1.65;font-family:var(--serif)}
+#writing{border:1px solid #dce9ff42;border-radius:16px;background:#060e2160;padding:14px 15px 9px;transition:border .2s}
+#writing:focus-within{border-color:#ffdf93bb;box-shadow:0 0 0 3px #ffdf9309}
+#worry{font-weight:400;font-family:inherit;font-size:16px;line-height:1.62;color:#fffbef;resize:none;background:none;outline:none;border:none;padding:0;margin:0;display:block;width:100%;height:78px;user-select:text;-webkit-user-select:text}
+#worry::placeholder{color:#879eb8}
+#letterCount{display:block;text-align:right;color:#a4b5cd;font-size:12px;font-variant-numeric:tabular-nums;margin-top:4px}
+#fireTypes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:17px 0 20px}
+#fireTypes button{border:1px solid #a8c0dc36;border-radius:14px;background:#00102729;flex-direction:column;gap:4px;padding:9px 0 10px;font-size:14px;color:#d9e4f0}
+#fireTypes button svg{width:43px;height:43px;filter:drop-shadow(0 0 5px var(--tint))}
+#fireTypes button:hover{background:#ffffff0c}
+#fireTypes button[aria-pressed=true]{border-color:var(--tone);color:var(--tone);background:linear-gradient(180deg,#ffffff03,var(--tint))}
+#launchFire{font-size:17px;width:100%;height:50px}
+#launchFire:disabled{cursor:default;opacity:.48;box-shadow:none}
+.privateNote{font-size:12px;color:#afbed2;margin:12px 0 0}
+#festivalUI{position:absolute;inset:0;z-index:3;background:transparent;touch-action:none}
+#festivalUI[hidden],#festivalUI [hidden]{display:none}
+#showBar,#fireActions{position:absolute;display:flex;align-items:center;gap:10px;z-index:2}
+#showBar{top:max(env(safe-area-inset-top),22px);right:max(var(--space),env(safe-area-inset-right))}
+#showBar button,#sendAgain{background:#09183161;backdrop-filter:blur(10px);border:1px solid #fff4d248;color:#fff9e9;border-radius:24px;font-size:14px;height:40px}
+#showBar .round{width:40px}
+#showBar svg{width:20px;height:20px}
+#showBar #skipFire{padding:0 16px}
+#festivalUI button{opacity:.85}
+#festivalUI button:hover,#festivalUI button:focus-visible,#festivalUI #sail{opacity:1}
+#fireActions{bottom:max(5vh,env(safe-area-inset-bottom),24px);left:50%;translate:-50% 0;gap:13px;white-space:nowrap}
+#fireActions button{height:46px;padding:0 20px;gap:8px;font-size:15px}
+#fireActions svg{width:21px;height:21px}
+#fireActions:not([hidden]){animation:open .8s ease-out both}
+#kindness{position:absolute;top:0;left:0;right:0;padding:clamp(60px,10vh,150px) 20px 10vh;pointer-events:none;text-align:center;background:linear-gradient(#031128bb,#07182cd6 32%,#0b1a3299 58%,transparent)}
+#kindness:not([hidden]){animation:open 1.05s ease-out both}
+#comfort{white-space:pre-line;font:700 clamp(23px,2.1vw,34px)/1.65 var(--serif);max-width:min(92vw,24em);margin:auto;text-wrap:balance;letter-spacing:.035em;color:#fff6de;text-shadow:0 2px 16px #0c132b,0 1px 6px #02142a}
+.skyOrnament{display:flex;align-items:center;justify-content:center;color:#ffdf93;gap:12px;font-size:19px;margin-bottom:12px}
+.skyOrnament i{height:1px;width:57px;background:linear-gradient(90deg,transparent,#ffe1a4c9)}
+.skyOrnament i+i{transform:rotate(180deg)}
+#flightWords{position:absolute;translate:-50% -100%;max-width:min(78vw,620px);width:max-content;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;line-break:anywhere;pointer-events:none;font:700 clamp(18px,2vw,28px)/1.58 var(--serif);text-wrap:balance;text-shadow:0 1px 3px #060e26,0 2px 8px #060b24,0 0 17px #21112b,0 0 28px #ffb542;color:#fff5dc}
+#flightWords span{display:inline-block;white-space:pre;transform-origin:center}
+#flightWords.long{font-size:clamp(15px,1.5vw,20px);line-height:1.4}
+@media(max-width:690px){#journal span{display:none}#journal{width:var(--size);padding:0}#sendFire{font-size:14px;padding:0 16px}}
+@media(max-width:610px){#sendFire{bottom:calc(100% + 14px)}#hint{display:none}#game.settingSky #sendFire{visibility:hidden}.releasePaper{padding:14px 19px 22px}.invitation{font-size:14px;margin-bottom:15px}#fireActions button{padding:0 15px;font-size:14px}#comfort{font-size:21px}.skyOrnament{margin-bottom:8px}#kindness{padding-top:12vh}}
+@media(max-height:640px){.releaseArt{display:none}.releasePaper{padding:22px}#worryTitle{font-size:23px}#worry{height:54px}#fireTypes{margin:12px 0}#fireTypes button{flex-direction:row;font-size:13px;padding:8px 2px}#fireTypes button svg{width:25px;height:25px}.invitation{margin:6px 0 10px}#launchFire{height:44px}}
+@media(max-height:520px){#hint{display:none}#showBar{top:10px}#kindness{padding-top:48px}#comfort{font-size:18px}.skyOrnament{display:none}#fireActions{bottom:13px}#fireActions button{height:36px}}
+@media(prefers-reduced-motion:reduce){#kindness:not([hidden]),#fireActions:not([hidden]),#worryDialog[open]{animation:none}}
